@@ -5,7 +5,7 @@ import { NewsGallery } from "@/widgets/news-gallery";
 import { NewsCard, NewsMeta } from "@/entities/news-item";
 
 import { getNewsBySlug, getRelatedNews } from "@/shared/api";
-import { ROUTES } from "@/shared/config";
+import { IS_DEMO, ROUTES } from "@/shared/config";
 import {
   ArrowUpRightIcon,
   Breadcrumbs,
@@ -101,7 +101,9 @@ export async function NewsDetailsPage({ slug }: { slug: string }) {
               </div>
             </section>
           )}
-          {item.source && (
+          {/* Ссылка на ту же новость в старом WordPress — только для демо:
+              на живом сайте старых страниц уже нет. */}
+          {IS_DEMO && item.source && (
             <a
               href={item.source}
               target="_blank"

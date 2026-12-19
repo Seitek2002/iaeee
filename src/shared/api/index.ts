@@ -31,4 +31,5 @@ export {
 } from "./conference";
 export { getDocuments } from "./documents";
 export { getSearchIndex } from "./search";
+export { submitForm, type FormKind, type FormSubmission } from "./send-form";
 export type * from "./types";

@@ -34,11 +34,14 @@ import type {
 } from "./types";
 
 const OLD = "https://iaeee.kg";
-const up = (path: string) => `${OLD}/wp-content/uploads/${path}`;
 // На GitHub Pages сайт лежит в подпапке (/iaeee), а next/image с
 // unoptimized не добавляет basePath к строковым путям — добавляем сами.
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const img = (path: string) => `${BASE_PATH}/images/${path}`;
+// PDF и DOCX перенесены со старого WordPress в public/uploads с теми же
+// путями, что были в wp-content/uploads: после замены сайта старой
+// папки не будет.
+const up = (path: string) => `${BASE_PATH}/uploads/${path}`;
 
 // ============================================================
 // Организация
@@ -1660,49 +1663,49 @@ export const issues: Issue[] = [
         "Расчёт эффектов предварительного напряжения в большепролётной железобетонной балке",
         "У. Т. Бегалиев, Д. Б. Абдыкалыков, Э. Абдыганы уулу, Р. Бердикожоев",
         "5–14",
-        "2026/03/Begaliev_Daniar_Emil_Prestressed-beam-15meter.pdf",
+        undefined, // PDF не был загружен на старый сайт (404): Begaliev_Daniar_Emil_Prestressed-beam-15meter.pdf
       ),
       a(
         "Исследование механических и эксплуатационных свойств крепёжных элементов систем вентилируемых фасадов",
         "И. Х. Матеев, И. Жолдошбек уулу",
         "15–20",
-        "2026/03/Mateev_Joldoshbek-u_Investigation-fasad-systems.pdf",
+        undefined, // PDF не был загружен на старый сайт (404): Mateev_Joldoshbek-u_Investigation-fasad-systems.pdf
       ),
       a(
         "Восстановление зданий, пострадавших после землетрясений",
         "Э. Абдыганы уулу, Д. Б. Абдыкалыков",
         "21–29",
-        "2026/03/Абдыганы-у_Абдыкалыков_Восстановление-зданий-после-землетр.pdf",
+        undefined, // PDF не был загружен на старый сайт (404): Абдыганы-у_Абдыкалыков_Восстановление-зданий-после-землетр.pdf
       ),
       a(
         "Аналитическая оценка сейсмостойкости существующего здания с кирпичными несущими стенами на основе спектрального метода",
         "У. Т. Бегалиев, Д. Б. Абдыкалыков, А. К. Стамов, Н. Намазалиев",
         "30–43",
-        "2026/03/Бегалиев_Эмил_Айдарбек_Нурсулжан_Аналит-оценка-сейсмост-здания-компл-констр.pdf",
+        undefined, // PDF не был загружен на старый сайт (404): Бегалиев_Эмил_Айдарбек_Нурсулжан_Аналит-оценка-сейсмост-здания-компл-констр.pdf
       ),
       a(
         "Резервы несущей способности опёртых по контуру плит перекрытий крупнопанельных зданий существующей застройки",
         "Б. Ж. Давранов, А. А. Дуйшеев",
         "44–51",
-        "2026/03/Давранов_Дуйшеев_Резервы-панелей-перекрытий-КПД.pdf",
+        undefined, // PDF не был загружен на старый сайт (404): Давранов_Дуйшеев_Резервы-панелей-перекрытий-КПД.pdf
       ),
       a(
         "Сейсмостойкое строительство малоэтажных жилых зданий в индивидуальной застройке",
         "Н. М. Жороев",
         "52–58",
-        "2026/03/Жороев_Сейсмостойкое-стрво-малоэт-зда.pdf",
+        undefined, // PDF не был загружен на старый сайт (404): Жороев_Сейсмостойкое-стрво-малоэт-зда.pdf
       ),
       a(
         "Применение систем навесного вентилируемого фасада в строительстве Кыргызской Республики",
         "И. Х. Матеев, И. Жолдошбек уулу",
         undefined,
-        "2026/03/Матеев_Жолдошбек-у_Применение-вентфасадов-в-КР.pdf",
+        undefined, // PDF не был загружен на старый сайт (404): Матеев_Жолдошбек-у_Применение-вентфасадов-в-КР.pdf
       ),
       a(
         "Оценка возможности возведения второго этажа здания, построенного с нетрадиционным решением из пустотелых блоков",
         "С. К. Уранова, Ю. И. Хатипов, У. Т. Бегалиев",
         "77–97",
-        "2026/03/Уранова_Хатипов_Бегалиев_Здание-констр-решения-Бушуева.pdf",
+        undefined, // PDF не был загружен на старый сайт (404): Уранова_Хатипов_Бегалиев_Здание-констр-решения-Бушуева.pdf
       ),
     ],
   },
@@ -1944,7 +1947,7 @@ export const issues: Issue[] = [
         "Earthquake loss models in Turk Reinsurance Inc.’s catastrophic event modeling platform for portfolio losses",
         "S. Akkar, U. Yazgan, O. Ülkü",
         "122",
-        "2022/07/Аkkar_S__Yazgan_U__Ülkü_O_EARTHQUAKE_LOSS_MODELS_IN_TURK_REINSURANCE.pdf",
+        undefined, // PDF не был загружен на старый сайт (404): Аkkar_S__Yazgan_U__Ülkü_O_EARTHQUAKE_LOSS_MODELS_IN_TURK_REINSURANCE.pdf
         "en",
       ),
     ],
@@ -2177,7 +2180,8 @@ export const documents: DocumentItem[] = [
     title:
       "Практическое пособие по проектированию и конструированию сейсмоусиления зданий школ в Кыргызской Республике",
     note: "С. Бржев, У. Т. Бегалиев. Издано при поддержке Всемирного банка и GFDRR",
-    url: `${OLD}/benefits-in-russian/`,
+    // Страница старого сайта вела на PDF Всемирного банка — даём его напрямую.
+    url: "https://documents1.worldbank.org/curated/en/765151593525566669/pdf/Practical-Seismic-Design-and-Construction-Manual-for-Retrofitting-Schools-in-The-Kyrgyz-Republic.pdf",
     year: 2021,
   },
   {
@@ -2188,7 +2192,7 @@ export const documents: DocumentItem[] = [
     title:
       "Practical Guide for Seismic Retrofit Design and Construction of School Buildings in the Kyrgyz Republic",
     note: "S. Brzev, U. Begaliev. World Bank, GFDRR",
-    url: `${OLD}/benefits-in-english/`,
+    url: "https://documents1.worldbank.org/curated/en/505451593451983935/pdf/Practical-Seismic-Design-and-Construction-Manual-for-Retrofitting-Schools-in-The-Kyrgyz-Republic.pdf",
     year: 2018,
   },
   {
@@ -2336,8 +2340,8 @@ export const documents: DocumentItem[] = [
 // Источники: страницы icee.kg, информационные сообщения № 1 и № 2,
 // финальная программа VI МНПК и Положение о наградах МАЭСС (PDF).
 
-const ICEE = "https://icee.kg";
-const iceeUp = (path: string) => `${ICEE}/wp-content/uploads/${path}`;
+// Файлы icee.kg тоже перенесены в проект: public/uploads/icee/…
+const iceeUp = (path: string) => `${BASE_PATH}/uploads/icee/${path}`;
 const L = (ru: string, en: string): LText => ({ ru, en });
 
 const talk = (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { MAIN_NAV, ROUTES, SITE } from "@/shared/config";
+import { IS_DEMO, MAIN_NAV, ROUTES, SITE } from "@/shared/config";
 import { ArrowRightIcon, Container, Logo } from "@/shared/ui";
 
 export function Footer() {
@@ -82,7 +82,7 @@ export function Footer() {
           <p>
             © {SITE.founded}–{year} МАЭСС, Бишкек
           </p>
-          <p>Демонстрационная версия нового сайта</p>
+          {IS_DEMO && <p>Демонстрационная версия нового сайта</p>}
         </div>
       </Container>
     </footer>

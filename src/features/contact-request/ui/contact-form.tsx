@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { submitForm } from "@/shared/api";
+import { IS_DEMO, SITE } from "@/shared/config";
 import { Button, Field, Input, Select, Textarea, toast } from "@/shared/ui";
 
 import {
@@ -60,9 +62,29 @@ export function ContactForm() {
       return;
     }
     setSending(true);
-    // Демо-режим: имитируем отправку, бэкенда пока нет.
-    await new Promise((r) => setTimeout(r, 700));
-    setSending(false);
+    try {
+      await submitForm({
+        kind: "contact",
+        replyTo: draft.email,
+        fields: [
+          ["Имя", draft.name],
+          ["Организация", draft.organization],
+          ["Почта", draft.email],
+          ["Телефон", draft.phone],
+          ["Тема", draft.topic],
+          ["Вопрос", draft.message],
+        ],
+      });
+    } catch {
+      // Черновик не сбрасываем — текст останется в форме.
+      toast({
+        title: "Не удалось отправить сообщение",
+        description: `Попробуйте ещё раз или напишите на ${SITE.email}.`,
+      });
+      return;
+    } finally {
+      setSending(false);
+    }
     reset();
     toast({
       title: "Сообщение отправлено",
@@ -119,7 +141,9 @@ export function ContactForm() {
       </Field>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-sm text-small text-steel">
-          Демонстрационная версия сайта: форма пока не отправляет данные.
+          {IS_DEMO
+            ? "Демонстрационная версия сайта: форма пока не отправляет данные."
+            : `Сообщение придёт секретариату на ${SITE.email}.`}
         </p>
         <Button type="submit" disabled={sending} className="sm:min-w-52">
           {sending ? "Отправляем…" : "Отправить сообщение"}

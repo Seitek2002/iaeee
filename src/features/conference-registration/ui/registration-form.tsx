@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import type { Lang } from "@/shared/api";
+import { type Lang, submitForm } from "@/shared/api";
+import { IS_DEMO, SITE } from "@/shared/config";
 import { cn } from "@/shared/lib";
 import { CheckIcon, toast } from "@/shared/ui";
 
@@ -32,6 +33,9 @@ const T = {
     submit: "Отправить заявку",
     sending: "Отправляем…",
     note: "Демо-версия: заявка сохраняется только в этом браузере.",
+    noteLive: `Заявка придёт оргкомитету на ${SITE.email}.`,
+    failTitle: "Не удалось отправить заявку",
+    failText: `Попробуйте ещё раз или напишите на ${SITE.email}.`,
     errName: "Укажите фамилию и имя",
     errOrg: "Укажите организацию",
     errEmail: "Нужен адрес вида name@example.com",
@@ -67,6 +71,9 @@ const T = {
     submit: "Submit registration",
     sending: "Submitting…",
     note: "Demo version: the form is saved only in this browser.",
+    noteLive: `The registration goes to the organising committee at ${SITE.email}.`,
+    failTitle: "Registration was not sent",
+    failText: `Please try again or write to ${SITE.email}.`,
     errName: "Enter your full name",
     errOrg: "Enter your organisation",
     errEmail: "Use an address like name@example.com",
@@ -211,8 +218,35 @@ export function RegistrationForm({ lang }: { lang: Lang }) {
       return;
     }
     setSending(true);
-    await new Promise((r) => setTimeout(r, 700));
-    setSending(false);
+    // Письмо секретариату всегда на русском, независимо от языка формы.
+    const ru = T.ru;
+    const offline = draft.format === "offline";
+    try {
+      await submitForm({
+        kind: "conference",
+        replyTo: draft.email,
+        fields: [
+          [ru.fullName, draft.fullName],
+          [ru.degree, draft.degree],
+          [ru.organization, draft.organization],
+          [ru.country, draft.country],
+          [ru.city, draft.city],
+          [ru.email, draft.email],
+          [ru.phone, draft.phone],
+          [ru.role, ru.roles[draft.role]],
+          [ru.format, ru.formats[draft.format]],
+          [ru.paperTitle, draft.role === "listener" ? "" : draft.paperTitle],
+          [ru.transfer, offline ? (draft.transfer ? "да" : "нет") : ""],
+          [ru.arrival, offline ? draft.arrival : ""],
+          ["Язык формы", lang === "en" ? "английский" : "русский"],
+        ],
+      });
+    } catch {
+      toast({ title: t.failTitle, description: t.failText });
+      return;
+    } finally {
+      setSending(false);
+    }
     submit();
     toast({
       title: t.toastTitle,
@@ -354,7 +388,9 @@ export function RegistrationForm({ lang }: { lang: Lang }) {
       )}
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-sm text-small text-ink-muted">{t.note}</p>
+        <p className="max-w-sm text-small text-ink-muted">
+          {IS_DEMO ? t.note : t.noteLive}
+        </p>
         <button
           type="submit"
           disabled={sending}

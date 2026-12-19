@@ -2,12 +2,17 @@
 
 import { useState } from "react";
 
+import { submitForm } from "@/shared/api";
+import { SITE } from "@/shared/config";
 import { cn } from "@/shared/lib";
 import { Button, toast } from "@/shared/ui";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Подписка на новые выпуски «Вестника». В демо — без отправки. */
+/**
+ * Подписка на новые выпуски «Вестника»: адрес уходит письмом секретариату,
+ * рассылку пока ведут вручную. В демо — без отправки.
+ */
 export function SubscribeForm({
   className,
   tone = "dark",
@@ -17,19 +22,34 @@ export function SubscribeForm({
 }) {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
   const dark = tone === "dark";
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!EMAIL_RE.test(email.trim())) {
+    const address = email.trim();
+    if (!EMAIL_RE.test(address)) {
       setError("Нужен адрес вида name@example.com");
       return;
     }
     setError("");
+    setSending(true);
+    try {
+      await submitForm({
+        kind: "subscribe",
+        replyTo: address,
+        fields: [["Подписаться на новые выпуски «Вестника»", address]],
+      });
+    } catch {
+      setError(`Не получилось отправить. Напишите на ${SITE.email}`);
+      return;
+    } finally {
+      setSending(false);
+    }
     setEmail("");
     toast({
       title: "Подписка оформлена",
-      description: `Пришлём оглавление следующего выпуска на ${email.trim()}.`,
+      description: `Пришлём оглавление следующего выпуска на ${address}.`,
     });
   };
 
@@ -61,8 +81,12 @@ export function SubscribeForm({
               : "border-rule-strong bg-paper placeholder:text-steel/70 focus:border-petrol",
           )}
         />
-        <Button type="submit" variant={dark ? "amber" : "primary"}>
-          Подписаться
+        <Button
+          type="submit"
+          variant={dark ? "amber" : "primary"}
+          disabled={sending}
+        >
+          {sending ? "Отправляем…" : "Подписаться"}
         </Button>
       </div>
       {error && (

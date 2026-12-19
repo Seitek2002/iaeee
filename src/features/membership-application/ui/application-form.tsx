@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { submitForm } from "@/shared/api";
+import { IS_DEMO, SITE } from "@/shared/config";
 import { cn, formatDate } from "@/shared/lib";
 import {
   Button,
@@ -76,8 +78,32 @@ export function ApplicationForm({ className }: { className?: string }) {
       return;
     }
     setSending(true);
-    await new Promise((r) => setTimeout(r, 800));
-    setSending(false);
+    try {
+      await submitForm({
+        kind: "membership",
+        replyTo: form.email,
+        fields: [
+          ["Организация", form.organization],
+          ["Тип организации", form.type],
+          ["Страна", form.country],
+          ["Город", form.city],
+          ["Контактное лицо", form.contactName],
+          ["Должность", form.position],
+          ["Почта", form.email],
+          ["Телефон", form.phone],
+          ["Чем может быть полезна Ассоциации", form.comment],
+          ["Документов из перечня собрано", `${collected} из 14`],
+        ],
+      });
+    } catch {
+      toast({
+        title: "Не удалось отправить заявку",
+        description: `Попробуйте ещё раз или напишите на ${SITE.email}.`,
+      });
+      return;
+    } finally {
+      setSending(false);
+    }
     submit();
     toast({
       title: "Заявка отправлена",
@@ -186,7 +212,9 @@ export function ApplicationForm({ className }: { className?: string }) {
       </Field>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-sm text-small text-steel">
-          Демонстрационная версия: заявка сохраняется только в этом браузере.
+          {IS_DEMO
+            ? "Демонстрационная версия: заявка сохраняется только в этом браузере."
+            : `Заявка придёт секретариату Ассоциации на ${SITE.email}.`}
         </p>
         <Button type="submit" disabled={sending} className="sm:min-w-52">
           {sending ? "Отправляем…" : "Отправить заявку"}

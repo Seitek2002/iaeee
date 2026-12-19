@@ -10,4 +10,4 @@ export {
   type ConferencePath,
 } from "./conference";
 export { MAIN_NAV, ROUTES, type NavItem } from "./routes";
-export { SITE } from "./site";
+export { FORM_ENDPOINT, IS_DEMO, SITE } from "./site";

@@ -4,6 +4,7 @@ import type { Lang } from "@/shared/api";
 import {
   CONF_NAV,
   CONF_UI,
+  IS_DEMO,
   ROUTES,
   SITE,
   confHref,
@@ -107,7 +108,8 @@ export function ConferenceFooter({ lang }: { lang: Lang }) {
             © 2016–{year} {lang === "en" ? "IAEEE" : "МАЭСС"}
           </p>
           <p>
-            {ui.footerNote}. {ui.demo}
+            {ui.footerNote}
+            {IS_DEMO && `. ${ui.demo}`}
           </p>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { KeyDates } from "@/widgets/key-dates";
 import { RegistrationForm } from "@/features/conference-registration";
 
 import { type HotelRate, type Lang, getConference } from "@/shared/api";
-import { CONF_UI, confHref } from "@/shared/config";
+import { CONF_UI, IS_DEMO, confHref } from "@/shared/config";
 import {
   eventStatus,
   formatMoney,
@@ -24,8 +24,9 @@ const T = {
     title: "Участие",
     lead: "Как зарегистрироваться, сколько стоит участие и публикация, как оформить статью и где остановиться.",
     closed: "Регистрация на VI конференцию завершилась 12 июня 2026 года.",
-    closedHint:
-      "Условия ниже сохранены для справки, форма регистрации работает в демо-режиме.",
+    closedHint: IS_DEMO
+      ? "Условия ниже сохранены для справки, форма регистрации работает в демо-режиме."
+      : "Условия ниже сохранены для справки.",
     steps: "Как участвовать",
     fees: "Взносы",
     fee: "Взнос",
@@ -54,8 +55,9 @@ const T = {
     title: "Participation",
     lead: "How to register, participation and publication fees, paper requirements and where to stay.",
     closed: "Registration for the VI conference closed on June 12, 2026.",
-    closedHint:
-      "The terms below are kept for reference; the registration form works in demo mode.",
+    closedHint: IS_DEMO
+      ? "The terms below are kept for reference; the registration form works in demo mode."
+      : "The terms below are kept for reference.",
     steps: "How to participate",
     fees: "Fees",
     fee: "Fee",
@@ -406,31 +408,38 @@ export async function ConferenceParticipationPage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <section
-          id="registration"
-          aria-labelledby="registration-title"
-          className="scroll-mt-24 grid gap-8 lg:grid-cols-12"
-        >
-          <div className="lg:col-span-4">
-            <h2 id="registration-title" className="font-conf-display text-c-h2">
-              {t.registration}
-            </h2>
-            <p className="mt-4 text-ink-muted">{t.registrationLead}</p>
-            {!finished && (
-              <a
-                href={conf.registrationUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 inline-block text-small underline underline-offset-4"
+        {/* После конференции форма нужна только в демо — показать, как она
+            выглядит. На живом сайте заявки на прошедшую конференцию не принимаем. */}
+        {(IS_DEMO || !finished) && (
+          <section
+            id="registration"
+            aria-labelledby="registration-title"
+            className="scroll-mt-24 grid gap-8 lg:grid-cols-12"
+          >
+            <div className="lg:col-span-4">
+              <h2
+                id="registration-title"
+                className="font-conf-display text-c-h2"
               >
-                {ui.register}: forms.intuit.kg
-              </a>
-            )}
-          </div>
-          <div className="lg:col-span-8">
-            <RegistrationForm lang={lang} />
-          </div>
-        </section>
+                {t.registration}
+              </h2>
+              <p className="mt-4 text-ink-muted">{t.registrationLead}</p>
+              {!finished && (
+                <a
+                  href={conf.registrationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-block text-small underline underline-offset-4"
+                >
+                  {ui.register}: forms.intuit.kg
+                </a>
+              )}
+            </div>
+            <div className="lg:col-span-8">
+              <RegistrationForm lang={lang} />
+            </div>
+          </section>
+        )}
       </Container>
     </>
   );

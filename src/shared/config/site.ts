@@ -18,3 +18,11 @@ export const SITE = {
   conferenceSite: "https://icee.kg/",
   founded: 2016,
 } as const;
+
+/**
+ * Адрес обработчика форм (server/send.php на хостинге). Задаётся при сборке
+ * для хостинга: npm run build:hosting. Пустой — демо-режим (dev, GitHub
+ * Pages): формы имитируют отправку, на страницах видны пометки «демо».
+ */
+export const FORM_ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? "";
+export const IS_DEMO = FORM_ENDPOINT === "";
