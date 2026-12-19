@@ -46,10 +46,23 @@ mkdirSync(join(out, "api"), { recursive: true });
 copyFileSync(join(root, "server", "send.php"), join(out, "api", "send.php"));
 console.log("▸ Обработчик форм: out/api/send.php");
 
-// Если за nginx на хостинге стоит Apache, он отдаст нашу страницу 404.
-// Только ErrorDocument: эта директива разрешена там же, где работал
-// .htaccess WordPress, и не уронит сайт ошибкой 500.
-writeFileSync(join(out, ".htaccess"), "ErrorDocument 404 /404.html\n");
+// На хостинге за nginx стоит Apache: всё, чего nginx не нашёл сам, уходит
+// к нему. Только ErrorDocument и mod_rewrite: их разрешает тот же
+// AllowOverride, под которым работал .htaccess WordPress, так что ошибки 500
+// не будет.
+// - Старые ссылки на файлы WordPress ведут на те же файлы в /uploads.
+// - /about без слеша: Apache сам строит кривой адрес http://iaeee.kg:443/about/,
+//   поэтому перенаправляем раньше и явно на https.
+const htaccess = `ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^wp-content/uploads/(.+)$ https://%{HTTP_HOST}/uploads/$1 [R=301,L]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^(.*[^/])$ https://%{HTTP_HOST}/$1/ [R=301,L]
+</IfModule>
+`;
+writeFileSync(join(out, ".htaccess"), htaccess);
 
 // ---------- Проверка ссылок ----------
 

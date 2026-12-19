@@ -16,8 +16,8 @@ export function Hero({ stamp }: { stamp: TitleBlockData }) {
 
   return (
     <section aria-labelledby="hero-title" className="overflow-hidden">
-      <Container className="pt-10 md:pt-14 lg:pt-16">
-        <h1 id="hero-title" className="max-w-[17ch] text-display">
+      <Container className="pt-10 md:pt-12">
+        <h1 id="hero-title" className="max-w-[24ch] text-display">
           {SITE.fullName}
         </h1>
         <div className="mt-6 grid max-w-3xl gap-1 text-steel sm:grid-cols-2 sm:gap-8 md:mt-8">
@@ -26,11 +26,14 @@ export function Hero({ stamp }: { stamp: TitleBlockData }) {
         </div>
       </Container>
 
+      {/* Заголовок, подписи и вся сейсмограмма с осью должны помещаться в
+          первый экран даже на ноутбуке 1366×768: на низких экранах запись
+          становится ниже (svh), а не уходит под сгиб. */}
       <figure
-        className="mt-14 md:mt-16"
+        className="mt-12"
         aria-label="Сейсмограмма: вступление волн P и S и сильная фаза колебаний"
       >
-        <div className="relative h-[140px] sm:h-[180px] md:h-[220px]">
+        <div className="relative h-[140px] sm:h-[180px] md:h-[clamp(150px,26svh,220px)]">
           <div
             aria-hidden="true"
             className="absolute inset-y-0 bg-amber/20"
