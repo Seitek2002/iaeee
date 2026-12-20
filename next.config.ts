@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
-// Сборка для GitHub Pages (npm run deploy): статический экспорт в out/,
-// сайт живёт по адресу https://<user>.github.io/<repo>/ — отсюда basePath.
+// Статический экспорт в out/ (npm run build:hosting). basePath нужен, только
+// если сайт лежит в подпапке; на хостинге iaeee.kg он пустой.
 // Обычные `npm run dev` / `npm run build` работают без префикса.
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const isStaticExport = process.env.STATIC_EXPORT === "true";
@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
   ...(isStaticExport && {
     output: "export",
     basePath,
-    // /news/ → news/index.html: так GitHub Pages отдаёт страницы без .html.
+    // /news/ → news/index.html: так статический хостинг отдаёт страницы без .html.
     trailingSlash: true,
   }),
 

@@ -34,7 +34,7 @@ import type {
 } from "./types";
 
 const OLD = "https://iaeee.kg";
-// На GitHub Pages сайт лежит в подпапке (/iaeee), а next/image с
+// Если сайт лежит в подпапке (NEXT_PUBLIC_BASE_PATH), next/image с
 // unoptimized не добавляет basePath к строковым путям — добавляем сами.
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const img = (path: string) => `${BASE_PATH}/images/${path}`;

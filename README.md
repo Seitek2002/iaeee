@@ -21,20 +21,6 @@ npm start              # http://localhost:3000
 Проверки: `npm run typecheck`, `npm run lint`, `npm run lint:fsd` (steiger),
 `npm run format`.
 
-## Публикация на GitHub Pages
-
-Демо опубликовано на https://seitek2002.github.io/iaeee/. Чтобы выложить
-свежую версию, закоммитьте изменения и выполните:
-
-```bash
-npm run deploy
-```
-
-Скрипт `scripts/deploy-pages.mjs` собирает статическую версию (`output:
-"export"`, basePath `/iaeee`), добавляет `.nojekyll` и пушит папку `out/` в
-ветку `gh-pages`. GitHub Pages обновляется через минуту-две. Обычные `npm run
-dev` и `npm run build` работают без префикса `/iaeee`.
-
 ## Публикация на хостинге iaeee.kg
 
 Домен и хостинг — hoster.kg (nginx + PHP 7.4). Node.js на сервере не нужен:
@@ -56,7 +42,7 @@ npm run build:hosting
 адрес из `MAIL_TO` (сейчас seismokg@mail.ru). Отправитель — noreply@iaeee.kg
 (SPF домена разрешает отправку с сервера сайта), адрес человека — в
 Reply-To. Есть ограничение: 5 писем с одного IP за 10 минут. Без
-`NEXT_PUBLIC_FORM_ENDPOINT` (dev, GitHub Pages) сайт работает в демо-режиме:
+`NEXT_PUBLIC_FORM_ENDPOINT` (например, в `npm run dev`) сайт работает в демо-режиме:
 формы имитируют отправку, на страницах видны пометки «демо».
 
 После первой заливки отправьте тестовую заявку и проверьте папку «Спам» в
@@ -106,7 +92,7 @@ app/                 роутинг Next: только page/layout/not-found, т
 pages/README.md      пустая заглушка, чтобы Next не принял src/pages за Pages Router
 public/uploads/      PDF и DOCX, перенесённые со старых сайтов
 server/send.php      обработчик форм для хостинга (PHP 7.4)
-scripts/             сборки для GitHub Pages и для хостинга
+scripts/             сборка для хостинга
 src/
   app/               globals.css (дизайн-токены), providers.tsx
   pages/             страницы: home, about, news, news-details, vestnik,
@@ -158,7 +144,7 @@ src/
 
 ## Что важно знать про демо
 
-- В демо-режиме (dev, GitHub Pages) формы ничего не отправляют, а только
+- В демо-режиме (`npm run dev`) формы ничего не отправляют, а только
   показывают уведомление. В сборке для хостинга они отправляют письма
   (см. выше). Чек-лист и черновики сохраняются в браузере.
 - PDF и DOCX перенесены со старых WordPress-сайтов (iaeee.kg и icee.kg) в
