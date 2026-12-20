@@ -1,0 +1,70 @@
+# Проверка и выкладка сайта iaeee.kg.
+#
+# На каждый пуш и пулл-реквест: форматирование, ESLint, TypeScript, Steiger
+# и сборка для хостинга (npm run build:hosting сам проверяет битые ссылки).
+# После пуша в main собранная папка out/ заливается на хостинг по FTP.
+# Заливаются только изменившиеся файлы. Список того, что уже лежит на
+# сервере, хранится там же в .ftp-deploy-sync-state.json.
+#
+# Выкладка включается сама, когда в репозитории заданы секреты
+# (Settings → Secrets and variables → Actions):
+#   FTP_USERNAME — FTP-пользователь, у которого домашняя папка /www/iaeee.kg
+#   FTP_PASSWORD — его пароль
+# Пока секретов нет, шаг выкладки пропускается, а проверки работают.
+#
+# FTPS на хостинге не работает (TLS-рукопожатие падает у любого клиента),
+# поэтому протокол — обычный FTP. Отсюда отдельный FTP-пользователь с доступом
+# только к папке сайта.
+
+name: Проверка и выкладка
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    name: Проверки, сборка, выкладка
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      FTP_READY: ${{ secrets.FTP_USERNAME != '' && secrets.FTP_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run lint:fsd
+      - run: npm run build:hosting
+
+      - name: Выкладка на iaeee.kg
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.FTP_READY == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: iaeee.kg
+          protocol: ftp
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./out/
+          server-dir: ./
+          timeout: 120000
+
+      - name: Выкладка пропущена
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.FTP_READY != 'true'
+        run: echo "::notice::Секреты FTP_USERNAME и FTP_PASSWORD не заданы — сайт не выкладывался."

@@ -14,7 +14,7 @@ export function MembersPreview({ members }: { members: Member[] }) {
         <SectionHeading
           id="members-title"
           title="Действительные члены"
-          description="Университеты, научные институты и проектные организации, которые определяют работу Ассоциации."
+          description="Университеты, научные институты, проектные и строительные организации и профессиональные ассоциации, которые определяют работу Ассоциации."
           action={
             <TextLink href={ROUTES.members}>О каждой организации</TextLink>
           }
